@@ -342,6 +342,36 @@ Quick port check:
 nc -vz "$BAMBU_HOST" 8883
 ```
 
+### PLA bed temperature accidentally slices to 35°C
+
+For PLA on a P1S textured/hot PEI-style plate, target **55–65°C**. A practical default is **60°C**.
+
+If Bambu Studio CLI outputs a 35°C bed target, it probably selected/inherited `Cool Plate` behavior. Fix by using a custom filament preset that forces PLA bed temps across plate types, for example:
+
+- `cool_plate_temp`: `60`
+- `cool_plate_temp_initial_layer`: `60`
+- `hot_plate_temp`: `60`
+- `hot_plate_temp_initial_layer`: `60`
+- `textured_plate_temp`: `60`
+- `textured_plate_temp_initial_layer`: `60`
+
+Verify the sliced G-code contains:
+
+```gcode
+M190 S60
+```
+
+### Printing but “invisible filament” / fuzz on nozzle
+
+Stop the job and inspect before retrying. Likely causes:
+
+- Wrong AMS slot mapping.
+- Filament not actually loaded or not feeding.
+- Failed purge / partial clog.
+- Bed temp too low for the selected plate/material.
+
+Do a manual load/purge first, then retry a simpler extrusion/first-layer test before a cube.
+
 ### Camera unavailable
 
 Camera service is often on port `6000`, but camera access is separate from MQTT control.
